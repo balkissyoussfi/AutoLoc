@@ -1,0 +1,164 @@
+package tn.esprit.autoloc.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.Map;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import tn.esprit.autoloc.calcul.IOffreStrategy;
+import tn.esprit.autoloc.calcul.LongueDureeOffre;
+import tn.esprit.autoloc.calcul.StandardOffre;
+import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.calcul.WeekendOffre;
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.IEquipementRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
+
+class VehiculeServiceImplTest {
+
+    private IVehiculeRepository vehiculeRepository;
+    private IAgenceRepository agenceRepository;
+    private IEquipementRepository equipementRepository;
+    private VehiculeServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        vehiculeRepository = mock(IVehiculeRepository.class);
+        agenceRepository = mock(IAgenceRepository.class);
+        equipementRepository = mock(IEquipementRepository.class);
+
+        Map<String, IOffreStrategy> offres = Map.of(
+                "standardOffre", new StandardOffre(),
+                "weekendOffre", new WeekendOffre(),
+                "longueDureeOffre", new LongueDureeOffre());
+
+        service = new VehiculeServiceImpl(vehiculeRepository, offres, agenceRepository, equipementRepository);
+    }
+
+    private Vehicule vehiculeValide() {
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("123456TU96");
+        vehicule.setMarque("Toyota");
+        vehicule.setModele("Yaris");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(new BigDecimal("100"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        return vehicule;
+    }
+
+    @Test
+    void create_devraitEnregistrerUnVehiculeValide() {
+        Vehicule vehicule = vehiculeValide();
+        when(vehiculeRepository.save(vehicule)).thenReturn(vehicule);
+
+        assertThat(service.create(vehicule)).isSameAs(vehicule);
+    }
+
+    @Test
+    void create_devraitRefuserUnVehiculeSansImmatriculation() {
+        Vehicule vehicule = vehiculeValide();
+        vehicule.setImmatriculation(" ");
+
+        assertThatThrownBy(() -> service.create(vehicule))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Vehicule");
+
+        verifyNoInteractions(vehiculeRepository);
+    }
+
+    @Test
+    void findById_devraitLeverUneExceptionSiAbsent() {
+        when(vehiculeRepository.findById(5L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findById(5L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void calculTarif_devraitAppliquerLOffreStandard() {
+        double tarif = service.calculTarif(vehiculeValide(), 3, VehiculeOffre.STANDARD);
+
+        assertThat(tarif).isCloseTo(300.0, within(0.001));
+    }
+
+    @Test
+    void calculTarif_devraitAppliquerLOffreWeekend() {
+        double tarif = service.calculTarif(vehiculeValide(), 2, VehiculeOffre.WEEKEND);
+
+        assertThat(tarif).isCloseTo(160.0, within(0.001));
+    }
+
+    @Test
+    void calculTarif_devraitAppliquerLaRemiseLongueDureeAuDelaDe2000() {
+        double tarif = service.calculTarif(vehiculeValide(), 30, VehiculeOffre.LONGUE_DUREE);
+
+        assertThat(tarif).isCloseTo(2137.5, within(0.001));
+    }
+
+    @Test
+    void calculTarif_devraitNePasAppliquerLaRemiseLongueDureeSous2000() {
+        double tarif = service.calculTarif(vehiculeValide(), 10, VehiculeOffre.LONGUE_DUREE);
+
+        assertThat(tarif).isCloseTo(750.0, within(0.001));
+    }
+
+    @Test
+    void affecterAgence_devraitRattacherLeVehiculeALAgence() {
+        Vehicule vehicule = vehiculeValide();
+        Agence agence = new Agence();
+        when(vehiculeRepository.findById(1L)).thenReturn(Optional.of(vehicule));
+        when(agenceRepository.findById(2L)).thenReturn(Optional.of(agence));
+
+        service.affecterAgence(1L, 2L);
+
+        assertThat(vehicule.getAgence()).isSameAs(agence);
+    }
+
+    @Test
+    void affecterEquipement_devraitAjouterLEquipementAuVehicule() {
+        Vehicule vehicule = vehiculeValide();
+        Equipement equipement = new Equipement();
+        when(vehiculeRepository.findById(1L)).thenReturn(Optional.of(vehicule));
+        when(equipementRepository.findById(3L)).thenReturn(Optional.of(equipement));
+
+        service.affecterEquipement(1L, 3L);
+
+        assertThat(vehicule.getEquipements()).contains(equipement);
+    }
+
+    @Test
+    void desaffecter_devraitRetirerLeVehiculeDeSonAgence() {
+        Vehicule vehicule = vehiculeValide();
+        vehicule.setAgence(new Agence());
+        when(vehiculeRepository.findById(1L)).thenReturn(Optional.of(vehicule));
+
+        service.desaffecter(1L);
+
+        assertThat(vehicule.getAgence()).isNull();
+    }
+
+    @Test
+    void deleteById_devraitSupprimerUnVehiculeExistant() {
+        when(vehiculeRepository.existsById(1L)).thenReturn(true);
+
+        service.deleteById(1L);
+
+        verify(vehiculeRepository).deleteById(1L);
+    }
+}
