@@ -126,4 +126,9 @@ class BasicAgenceServiceImplTest {
         assertThatThrownBy(() -> service.deleteById(1L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void check_devraitRetournerFauxPourUneAgenceNulle() {
+        assertThat(service.check(null, true)).isFalse();
+    }
 }

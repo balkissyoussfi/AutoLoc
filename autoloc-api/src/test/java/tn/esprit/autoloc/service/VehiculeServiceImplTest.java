@@ -161,4 +161,37 @@ class VehiculeServiceImplTest {
 
         verify(vehiculeRepository).deleteById(1L);
     }
+
+    @Test
+    void deleteById_devraitLeverUneExceptionSiAbsent() {
+        when(vehiculeRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.deleteById(1L))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    void update_devraitCopierLesChampsSurLEntiteExistante() {
+        Vehicule existant = vehiculeValide();
+        Vehicule modification = vehiculeValide();
+        modification.setMarque("Renault");
+        modification.setModele("Clio");
+        modification.setCategorie(CategorieVehicule.BERLINE);
+        modification.setTarifJournalier(new BigDecimal("120"));
+        modification.setStatut(StatutVehicule.LOUE);
+        Agence agence = new Agence();
+        modification.setAgence(agence);
+
+        when(vehiculeRepository.findById(1L)).thenReturn(Optional.of(existant));
+        when(vehiculeRepository.save(existant)).thenReturn(existant);
+
+        Vehicule resultat = service.update(1L, modification);
+
+        assertThat(resultat.getMarque()).isEqualTo("Renault");
+        assertThat(resultat.getModele()).isEqualTo("Clio");
+        assertThat(resultat.getCategorie()).isEqualTo(CategorieVehicule.BERLINE);
+        assertThat(resultat.getTarifJournalier()).isEqualByComparingTo("120");
+        assertThat(resultat.getStatut()).isEqualTo(StatutVehicule.LOUE);
+        assertThat(resultat.getAgence()).isSameAs(agence);
+    }
 }
