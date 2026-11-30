@@ -6,10 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementDto;
 import tn.esprit.autoloc.web.dto.EquipementRequest;
+import tn.esprit.autoloc.web.mapper.EquipementMapper;
 
 @RestController
 @RequestMapping("equipements")
@@ -18,25 +20,32 @@ import tn.esprit.autoloc.web.dto.EquipementRequest;
 public class EquipementController {
 
     private final IEquipementService equipementService;
+    private final EquipementMapper equipementMapper;
 
     @GetMapping
-    public List<Equipement> findAll() { return equipementService.findAll(); }
+    public List<EquipementDto> findAll() {
+        return equipementMapper.toDtoList(equipementService.findAll());
+    }
 
     @GetMapping("{id}")
-    public Equipement findById(@PathVariable Long id) { return equipementService.findById(id); }
+    public EquipementDto findById(@PathVariable Long id) {
+        return equipementMapper.toDto(equipementService.findById(id));
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody EquipementRequest request) {
-        return equipementService.create(request.toEntity());
+    public EquipementDto create(@Valid @RequestBody EquipementRequest request) {
+        return equipementMapper.toDto(equipementService.create(request.toEntity()));
     }
 
     @PutMapping("{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody EquipementRequest request) {
-        return equipementService.update(id, request.toEntity());
+    public EquipementDto update(@PathVariable Long id, @Valid @RequestBody EquipementRequest request) {
+        return equipementMapper.toDto(equipementService.update(id, request.toEntity()));
     }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) { equipementService.deleteById(id); }
+    public void deleteById(@PathVariable Long id) {
+        equipementService.deleteById(id);
+    }
 }

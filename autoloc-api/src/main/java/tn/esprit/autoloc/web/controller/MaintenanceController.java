@@ -6,10 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IMaintenanceService;
-import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.web.dto.MaintenanceDto;
 import tn.esprit.autoloc.web.dto.MaintenanceRequest;
+import tn.esprit.autoloc.web.mapper.MaintenanceMapper;
 
 @RestController
 @RequestMapping("maintenances")
@@ -18,25 +20,32 @@ import tn.esprit.autoloc.web.dto.MaintenanceRequest;
 public class MaintenanceController {
 
     private final IMaintenanceService maintenanceService;
+    private final MaintenanceMapper maintenanceMapper;
 
     @GetMapping
-    public List<Maintenance> findAll() { return maintenanceService.findAll(); }
+    public List<MaintenanceDto> findAll() {
+        return maintenanceMapper.toDtoList(maintenanceService.findAll());
+    }
 
     @GetMapping("{id}")
-    public Maintenance findById(@PathVariable Long id) { return maintenanceService.findById(id); }
+    public MaintenanceDto findById(@PathVariable Long id) {
+        return maintenanceMapper.toDto(maintenanceService.findById(id));
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody MaintenanceRequest request) {
-        return maintenanceService.create(request.toEntity());
+    public MaintenanceDto create(@Valid @RequestBody MaintenanceRequest request) {
+        return maintenanceMapper.toDto(maintenanceService.create(request.toEntity()));
     }
 
     @PutMapping("{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody MaintenanceRequest request) {
-        return maintenanceService.update(id, request.toEntity());
+    public MaintenanceDto update(@PathVariable Long id, @Valid @RequestBody MaintenanceRequest request) {
+        return maintenanceMapper.toDto(maintenanceService.update(id, request.toEntity()));
     }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) { maintenanceService.deleteById(id); }
+    public void deleteById(@PathVariable Long id) {
+        maintenanceService.deleteById(id);
+    }
 }

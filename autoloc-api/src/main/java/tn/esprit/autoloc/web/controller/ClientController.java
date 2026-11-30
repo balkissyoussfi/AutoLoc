@@ -6,10 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientDto;
 import tn.esprit.autoloc.web.dto.ClientRequest;
+import tn.esprit.autoloc.web.mapper.ClientMapper;
 
 @RestController
 @RequestMapping("clients")
@@ -18,25 +20,32 @@ import tn.esprit.autoloc.web.dto.ClientRequest;
 public class ClientController {
 
     private final IClientService clientService;
+    private final ClientMapper clientMapper;
 
     @GetMapping
-    public List<Client> findAll() { return clientService.findAll(); }
+    public List<ClientDto> findAll() {
+        return clientMapper.toDtoList(clientService.findAll());
+    }
 
     @GetMapping("{id}")
-    public Client findById(@PathVariable Long id) { return clientService.findById(id); }
+    public ClientDto findById(@PathVariable Long id) {
+        return clientMapper.toDto(clientService.findById(id));
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody ClientRequest request) {
-        return clientService.create(request.toEntity());
+    public ClientDto create(@Valid @RequestBody ClientRequest request) {
+        return clientMapper.toDto(clientService.create(request.toEntity()));
     }
 
     @PutMapping("{id}")
-    public Client update(@PathVariable Long id, @RequestBody ClientRequest request) {
-        return clientService.update(id, request.toEntity());
+    public ClientDto update(@PathVariable Long id, @Valid @RequestBody ClientRequest request) {
+        return clientMapper.toDto(clientService.update(id, request.toEntity()));
     }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) { clientService.deleteById(id); }
+    public void deleteById(@PathVariable Long id) {
+        clientService.deleteById(id);
+    }
 }

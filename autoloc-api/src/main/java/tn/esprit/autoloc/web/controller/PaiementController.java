@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IPaiementService;
-import tn.esprit.autoloc.domain.Paiement;
+import tn.esprit.autoloc.web.dto.PaiementDto;
+import tn.esprit.autoloc.web.mapper.PaiementMapper;
 
 @RestController
 @RequestMapping("paiements")
@@ -19,10 +20,15 @@ import tn.esprit.autoloc.domain.Paiement;
 public class PaiementController {
 
     private final IPaiementService paiementService;
+    private final PaiementMapper paiementMapper;
 
     @GetMapping
-    public List<Paiement> findAll() { return paiementService.findAll(); }
+    public List<PaiementDto> findAll() {
+        return paiementMapper.toDtoList(paiementService.findAll());
+    }
 
     @GetMapping("{id}")
-    public Paiement findById(@PathVariable Long id) { return paiementService.findById(id); }
+    public PaiementDto findById(@PathVariable Long id) {
+        return paiementMapper.toDto(paiementService.findById(id));
+    }
 }

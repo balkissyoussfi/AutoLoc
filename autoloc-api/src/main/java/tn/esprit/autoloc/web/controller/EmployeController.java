@@ -6,10 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IEmployeService;
-import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.web.dto.EmployeDto;
 import tn.esprit.autoloc.web.dto.EmployeRequest;
+import tn.esprit.autoloc.web.mapper.EmployeMapper;
 
 @RestController
 @RequestMapping("employes")
@@ -18,25 +20,32 @@ import tn.esprit.autoloc.web.dto.EmployeRequest;
 public class EmployeController {
 
     private final IEmployeService employeService;
+    private final EmployeMapper employeMapper;
 
     @GetMapping
-    public List<Employe> findAll() { return employeService.findAll(); }
+    public List<EmployeDto> findAll() {
+        return employeMapper.toDtoList(employeService.findAll());
+    }
 
     @GetMapping("{id}")
-    public Employe findById(@PathVariable Long id) { return employeService.findById(id); }
+    public EmployeDto findById(@PathVariable Long id) {
+        return employeMapper.toDto(employeService.findById(id));
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody EmployeRequest request) {
-        return employeService.create(request.toEntity());
+    public EmployeDto create(@Valid @RequestBody EmployeRequest request) {
+        return employeMapper.toDto(employeService.create(request.toEntity()));
     }
 
     @PutMapping("{id}")
-    public Employe update(@PathVariable Long id, @RequestBody EmployeRequest request) {
-        return employeService.update(id, request.toEntity());
+    public EmployeDto update(@PathVariable Long id, @Valid @RequestBody EmployeRequest request) {
+        return employeMapper.toDto(employeService.update(id, request.toEntity()));
     }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@PathVariable Long id) { employeService.deleteById(id); }
+    public void deleteById(@PathVariable Long id) {
+        employeService.deleteById(id);
+    }
 }
