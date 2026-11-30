@@ -1,7 +1,7 @@
 package tn.esprit.autoloc.service;
 
-public interface IWriteGenericService<T, ID> {
+public interface IWriteGenericService<T, K> {
     T create(T entity);
-    T update(ID id, T entity);
-    void deleteById(ID id);
+    T update(K id, T entity);
+    void deleteById(K id);
 }

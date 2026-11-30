@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IMaintenanceService;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.web.dto.MaintenanceRequest;
 
 @RestController
 @RequestMapping("maintenances")
@@ -26,10 +27,14 @@ public class MaintenanceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody Maintenance maintenance) { return maintenanceService.create(maintenance); }
+    public Maintenance create(@RequestBody MaintenanceRequest request) {
+        return maintenanceService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance maintenance) { return maintenanceService.update(id, maintenance); }
+    public Maintenance update(@PathVariable Long id, @RequestBody MaintenanceRequest request) {
+        return maintenanceService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IEmployeService;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.web.dto.EmployeRequest;
 
 @RestController
 @RequestMapping("employes")
@@ -26,10 +27,14 @@ public class EmployeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody Employe employe) { return employeService.create(employe); }
+    public Employe create(@RequestBody EmployeRequest request) {
+        return employeService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Employe update(@PathVariable Long id, @RequestBody Employe employe) { return employeService.update(id, employe); }
+    public Employe update(@PathVariable Long id, @RequestBody EmployeRequest request) {
+        return employeService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

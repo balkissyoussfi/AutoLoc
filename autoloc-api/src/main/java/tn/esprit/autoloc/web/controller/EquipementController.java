@@ -7,8 +7,9 @@ import org.springframework.web.bind.annotation.*;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import tn.esprit.autoloc.service.IEquipementService;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.service.IEquipementService;
+import tn.esprit.autoloc.web.dto.EquipementRequest;
 
 @RestController
 @RequestMapping("equipements")
@@ -26,10 +27,14 @@ public class EquipementController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) { return equipementService.create(equipement); }
+    public Equipement create(@RequestBody EquipementRequest request) {
+        return equipementService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody Equipement equipement) { return equipementService.update(id, equipement); }
+    public Equipement update(@PathVariable Long id, @RequestBody EquipementRequest request) {
+        return equipementService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

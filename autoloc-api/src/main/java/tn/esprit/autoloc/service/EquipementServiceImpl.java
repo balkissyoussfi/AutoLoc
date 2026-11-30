@@ -3,13 +3,11 @@ package tn.esprit.autoloc.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
-import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.domain.Equipement;
 
 @Service
 public class EquipementServiceImpl extends GenericServiceImpl<Equipement, Long> implements IEquipementService {
-
     public EquipementServiceImpl(IEquipementRepository repository) {
         super(repository);
     }

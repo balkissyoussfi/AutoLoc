@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.web.dto.ReservationRequest;
 
 @RestController
 @RequestMapping("reservations")
@@ -26,10 +27,14 @@ public class ReservationController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) { return reservationService.create(reservation); }
+    public Reservation create(@RequestBody ReservationRequest request) {
+        return reservationService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) { return reservationService.update(id, reservation); }
+    public Reservation update(@PathVariable Long id, @RequestBody ReservationRequest request) {
+        return reservationService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

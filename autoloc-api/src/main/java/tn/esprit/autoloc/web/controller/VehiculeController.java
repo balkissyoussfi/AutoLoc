@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
+import tn.esprit.autoloc.web.dto.VehiculeRequest;
 
 @RestController
 @RequestMapping("vehicules")
@@ -26,10 +27,14 @@ public class VehiculeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Vehicule create(@RequestBody Vehicule vehicule) { return vehiculeService.create(vehicule); }
+    public Vehicule create(@RequestBody VehiculeRequest request) {
+        return vehiculeService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Vehicule update(@PathVariable Long id, @RequestBody Vehicule vehicule) { return vehiculeService.update(id, vehicule); }
+    public Vehicule update(@PathVariable Long id, @RequestBody VehiculeRequest request) {
+        return vehiculeService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -1,5 +1,15 @@
 package tn.esprit.autoloc;
-import tn.esprit.autoloc.service.IAgenceService;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -8,14 +18,16 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.repository.CrudRepository;
-import tn.esprit.autoloc.domain.*;
-import tn.esprit.autoloc.repository.IAgenceRepository;
 import org.springframework.stereotype.Repository;
-import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
+import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.service.IAgenceService;
+
+@Disabled("Ancien test d'atelier (intégration MySQL) — désactivé au profit des tests unitaires des services")
 @SpringBootTest
 public class AgenceTests {
 
@@ -71,7 +83,10 @@ public class AgenceTests {
         vehicules.add(v2);
         agence.setVehicules(vehicules);
 
-        repository.save(agence);
+        Agence saved = repository.save(agence);
+
+        assertNotNull(saved.getIdAgence());
+        assertEquals(2, saved.getVehicules().size());
     }
 
 
@@ -89,12 +104,13 @@ public class AgenceTests {
         StringBuilder sb = new StringBuilder();
         sb.append("\nType de dépôt : ").append(typeDepot);
         for (Agence a : repository.findAll()) {
+            assertNotNull(a.getIdAgence());
             sb.append("\n").append(a.getIdAgence()).append(" | ").append(a.getNom())
                     .append("\nVehicules Count : ").append(a.getVehicules().size());
             for (Vehicule v : a.getVehicules())
                 sb.append("\n=== ").append(v.getIdVehicule()).append("|").append(v.getImmatriculation());
         }
-        org.junit.jupiter.api.Assertions.fail(sb.toString());
+        System.out.println(sb);
     }
 
     @Test
@@ -108,7 +124,11 @@ public class AgenceTests {
             sb.append("\n").append(a.getIdAgence()).append(" | ").append(a.getNom())
                     .append(" | ").append(a.getVille()).append(" | ").append(a.getAdresse());
         }
-        org.junit.jupiter.api.Assertions.fail(sb.toString());
+        System.out.println(sb);
+
+        for (int i = 1; i < agences.size(); i++) {
+            assertTrue(agences.get(i - 1).getIdAgence() > agences.get(i).getIdAgence());
+        }
     }
 
     @Test
@@ -121,6 +141,8 @@ public class AgenceTests {
         sb.append("\nNombre total de pages : ").append(page.getTotalPages());
 
         while (true) {
+            assertTrue(page.getContent().size() <= 2);
+
             sb.append("\n\nPage en cours : ").append(page.getNumber() + 1)
                     .append(" / ").append(page.getTotalPages());
             sb.append("\nAgences de cette page :");
@@ -136,7 +158,7 @@ public class AgenceTests {
             page = fullAgenceRepository.findAll(pageable);
         }
 
-        org.junit.jupiter.api.Assertions.fail(sb.toString());
+        System.out.println(sb);
     }
 
     @Test
@@ -149,11 +171,9 @@ public class AgenceTests {
 
         Agence saved = agenceService.create(a);
 
-        org.junit.jupiter.api.Assertions.assertNotNull(saved.getIdAgence());
+        assertNotNull(saved.getIdAgence());
         System.out.println("Agence créée avec l'id : " + saved.getIdAgence());
     }
-
-
 }
 
 @Repository

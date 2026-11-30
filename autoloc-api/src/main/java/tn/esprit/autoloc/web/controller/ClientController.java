@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientRequest;
 
 @RestController
 @RequestMapping("clients")
@@ -26,10 +27,14 @@ public class ClientController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) { return clientService.create(client); }
+    public Client create(@RequestBody ClientRequest request) {
+        return clientService.create(request.toEntity());
+    }
 
     @PutMapping("{id}")
-    public Client update(@PathVariable Long id, @RequestBody Client client) { return clientService.update(id, client); }
+    public Client update(@PathVariable Long id, @RequestBody ClientRequest request) {
+        return clientService.update(id, request.toEntity());
+    }
 
     @DeleteMapping("{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
