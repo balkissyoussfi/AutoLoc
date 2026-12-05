@@ -17,14 +17,10 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
     @Query("select v from Vehicule v where v.immatriculation = :immatriculation")
     Optional<Vehicule> findByImmatriculation(@Param("immatriculation") String immatriculation);
 
-    @Query("""
-            select v from Vehicule v
-            where v.agence.effectif >= :effectif
-            order by v.immatriculation
-            """)
+    @Query("select v from Vehicule v where v.agence.effectif >= :effectif")
     List<Vehicule> findByEffectifAgenceGreaterThanEqual(@Param("effectif") Integer effectif);
 
-    @Query("select distinct v.marque from Vehicule v order by v.marque")
+    @Query("select distinct v.marque from Vehicule v")
     List<String> findMarquesDistinctes();
 
     @Query("""

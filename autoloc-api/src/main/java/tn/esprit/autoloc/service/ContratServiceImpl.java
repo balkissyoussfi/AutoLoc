@@ -24,10 +24,10 @@ public class ContratServiceImpl extends GenericServiceImpl<Contrat, Long> implem
 
     @Override
     public List<Contrat> findContratsAnneeCourante() {
-        LocalDate aujourdHui = LocalDate.now();
-        LocalDate debut = LocalDate.of(aujourdHui.getYear(), 1, 1);
-        LocalDate fin = LocalDate.of(aujourdHui.getYear(), 12, 31);
-        return contratRepository.findByDateSignatureBetween(debut, fin);
+        int annee = LocalDate.now().getYear();
+        return contratRepository.findByDateSignatureBetween(
+                LocalDate.of(annee, 1, 1),
+                LocalDate.of(annee, 12, 31));
     }
 
     @Override protected String getEntityName() { return "Contrat"; }

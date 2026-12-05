@@ -109,7 +109,7 @@ class RechercheControllerTest {
     @Test
     void findByNom_doublon_retourne409() throws Exception {
         when(agenceService.findByNom("Agence ariana"))
-                .thenThrow(new MultipleChoicesException("Agence", "le nom", "Agence ariana"));
+                .thenThrow(new MultipleChoicesException("Plusieurs agences ont le nom : Agence ariana"));
 
         mockMvc.perform(get("/agences/recherche/nom/Agence ariana"))
                 .andExpect(status().isConflict());

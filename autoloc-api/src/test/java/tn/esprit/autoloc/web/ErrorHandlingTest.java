@@ -17,9 +17,9 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 class ErrorHandlingTest {
 
     @Test
-    void resourceNotFoundException_accepteUnMessageLibre() {
-        assertThat(new ResourceNotFoundException("message libre").getMessage())
-                .isEqualTo("message libre");
+    void resourceNotFoundException_construitLeMessageAvecAttributEtValeur() {
+        assertThat(new ResourceNotFoundException("Agence", "le nom", "Inconnue").getMessage())
+                .contains("Agence", "le nom", "Inconnue");
     }
 
     @Test

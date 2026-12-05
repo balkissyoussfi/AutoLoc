@@ -43,7 +43,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
             return agenceRepository.findByNom(nom)
                     .orElseThrow(() -> new ResourceNotFoundException("Agence", "le nom", nom));
         } catch (IncorrectResultSizeDataAccessException ex) {
-            throw new MultipleChoicesException("Agence", "le nom", nom);
+            throw new MultipleChoicesException("Plusieurs agences ont le nom : " + nom);
         }
     }
 

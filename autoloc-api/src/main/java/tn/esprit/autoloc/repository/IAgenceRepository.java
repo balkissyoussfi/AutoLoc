@@ -19,7 +19,6 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
             from Agence a
             left join a.vehicules v
             group by a.idAgence, a.nom
-            order by a.nom
             """)
     List<AgenceVehiculeCount> findAgencesAvecNombreVehicules();
 }
