@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -113,6 +114,17 @@ class ContratServiceImplTest {
         service.deleteById(1L);
 
         verify(repository).deleteById(1L);
+    }
+
+    @Test
+    void findContratsAnneeCourante_devraitInterrogerLAnneeEnCours() {
+        int annee = LocalDate.now().getYear();
+        List<Contrat> contrats = List.of(contratValide());
+        when(repository.findByDateSignatureBetween(
+                LocalDate.of(annee, 1, 1), LocalDate.of(annee, 12, 31)))
+                .thenReturn(contrats);
+
+        assertThat(service.findContratsAnneeCourante()).isEqualTo(contrats);
     }
 
     @Test

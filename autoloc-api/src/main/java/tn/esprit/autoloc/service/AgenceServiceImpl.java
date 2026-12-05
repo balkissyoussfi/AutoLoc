@@ -1,20 +1,28 @@
 package tn.esprit.autoloc.service;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Primary;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceVehiculeCount;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 @Service
 @Primary
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService {
 
+    private final IAgenceRepository agenceRepository;
     private final IEmployeService employeService;
 
     public AgenceServiceImpl(IAgenceRepository repository, IEmployeService employeService) {
         super(repository);
+        this.agenceRepository = repository;
         this.employeService = employeService;
     }
 
@@ -27,6 +35,26 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     public boolean hasVehicules(Long id) {
         var vehicules = findById(id).getVehicules();
         return vehicules != null && !vehicules.isEmpty();
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        try {
+            return agenceRepository.findByNom(nom)
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", "le nom", nom));
+        } catch (IncorrectResultSizeDataAccessException ex) {
+            throw new MultipleChoicesException("Agence", "le nom", nom);
+        }
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String fragment) {
+        return agenceRepository.findByAdresseContainingIgnoreCase(fragment);
+    }
+
+    @Override
+    public List<AgenceVehiculeCount> findAgencesAvecNombreVehicules() {
+        return agenceRepository.findAgencesAvecNombreVehicules();
     }
 
     @Override protected String getEntityName() { return "Agence"; }

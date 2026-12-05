@@ -1,13 +1,21 @@
 package tn.esprit.autoloc.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.IOffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
@@ -15,6 +23,9 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
+    private static final BigDecimal TARIF_DEFAUT = new BigDecimal("50.00");
+
+    private final IVehiculeRepository vehiculeRepository;
     private final Map<String, IOffreStrategy> offres;
     private final IAgenceRepository agenceRepo;
     private final IEquipementRepository equipementRepo;
@@ -22,6 +33,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     public VehiculeServiceImpl(IVehiculeRepository vehiculeRepository, Map<String, IOffreStrategy> offres,
                                IAgenceRepository agenceRepo, IEquipementRepository equipementRepo) {
         super(vehiculeRepository);
+        this.vehiculeRepository = vehiculeRepository;
         this.offres = offres;
         this.agenceRepo = agenceRepo;
         this.equipementRepo = equipementRepo;
@@ -78,5 +90,47 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     @Override @Transactional
     public void affecterEquipement(Long idV, Long idE) {
         findById(idV).getEquipements().add(equipementRepo.findById(idE).orElseThrow());
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierMinimum(BigDecimal tarif) {
+        return vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "l'immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByEffectifAgenceMinimum(Integer effectif) {
+        return vehiculeRepository.findByEffectifAgenceGreaterThanEqual(effectif);
+    }
+
+    @Override
+    public List<String> findMarques() {
+        return vehiculeRepository.findMarquesDistinctes();
+    }
+
+    @Override
+    public List<Vehicule> findVehiculesTarifSuperieurMoyenne() {
+        return vehiculeRepository.findByTarifJournalierSuperieurMoyenne();
+    }
+
+    @Override
+    @Transactional
+    public Vehicule ajouterVehiculeParDefaut() {
+        String dateDuJour = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+        String suffixe = UUID.randomUUID().toString().substring(0, 4).toUpperCase();
+
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF-" + dateDuJour + "-" + suffixe);
+        vehicule.setMarque("Renault");
+        vehicule.setModele("Clio");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(TARIF_DEFAUT);
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        return create(vehicule);
     }
 }

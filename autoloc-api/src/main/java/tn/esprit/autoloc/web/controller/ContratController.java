@@ -27,6 +27,11 @@ public class ContratController {
         return contratMapper.toDtoList(contratService.findAll());
     }
 
+    @GetMapping("annee-courante")
+    public List<ContratDto> findAnneeCourante() {
+        return contratMapper.toDtoList(contratService.findContratsAnneeCourante());
+    }
+
     @GetMapping("{id}")
     public ContratDto findById(@PathVariable Long id) {
         return contratMapper.toDto(contratService.findById(id));

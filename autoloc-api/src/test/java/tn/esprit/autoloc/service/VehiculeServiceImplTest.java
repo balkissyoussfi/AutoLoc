@@ -3,12 +3,14 @@ package tn.esprit.autoloc.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -193,5 +195,71 @@ class VehiculeServiceImplTest {
         assertThat(resultat.getTarifJournalier()).isEqualByComparingTo("120");
         assertThat(resultat.getStatut()).isEqualTo(StatutVehicule.LOUE);
         assertThat(resultat.getAgence()).isSameAs(agence);
+    }
+
+    @Test
+    void findByTarifJournalierMinimum_devraitRetournerLeResultatDuDepot() {
+        List<Vehicule> vehicules = List.of(vehiculeValide());
+        when(vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(new BigDecimal("80")))
+                .thenReturn(vehicules);
+
+        assertThat(service.findByTarifJournalierMinimum(new BigDecimal("80"))).isEqualTo(vehicules);
+    }
+
+    @Test
+    void findByImmatriculation_devraitRetournerLeVehiculeTrouve() {
+        Vehicule vehicule = vehiculeValide();
+        when(vehiculeRepository.findByImmatriculation("123456TU96")).thenReturn(Optional.of(vehicule));
+
+        assertThat(service.findByImmatriculation("123456TU96")).isSameAs(vehicule);
+    }
+
+    @Test
+    void findByImmatriculation_devraitLeverUneExceptionSiAbsent() {
+        when(vehiculeRepository.findByImmatriculation("XX000XX")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findByImmatriculation("XX000XX"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("XX000XX");
+    }
+
+    @Test
+    void findByEffectifAgenceMinimum_devraitRetournerLeResultatDuDepot() {
+        List<Vehicule> vehicules = List.of(vehiculeValide());
+        when(vehiculeRepository.findByEffectifAgenceGreaterThanEqual(5)).thenReturn(vehicules);
+
+        assertThat(service.findByEffectifAgenceMinimum(5)).isEqualTo(vehicules);
+    }
+
+    @Test
+    void findMarques_devraitRetournerLesMarquesDistinctes() {
+        when(vehiculeRepository.findMarquesDistinctes()).thenReturn(List.of("Peugeot", "Renault"));
+
+        assertThat(service.findMarques()).containsExactly("Peugeot", "Renault");
+    }
+
+    @Test
+    void findVehiculesTarifSuperieurMoyenne_devraitRetournerLeResultatDuDepot() {
+        List<Vehicule> vehicules = List.of(vehiculeValide());
+        when(vehiculeRepository.findByTarifJournalierSuperieurMoyenne()).thenReturn(vehicules);
+
+        assertThat(service.findVehiculesTarifSuperieurMoyenne()).isEqualTo(vehicules);
+    }
+
+    @Test
+    void ajouterVehiculeParDefaut_devraitUtiliserLaDateDuJourDansLImmatriculation() {
+        when(vehiculeRepository.save(any(Vehicule.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicule vehicule = service.ajouterVehiculeParDefaut();
+
+        assertThat(vehicule.getImmatriculation())
+                .matches("DEF-\\d{8}-[A-Z0-9]{4}");
+        assertThat(vehicule.getMarque()).isEqualTo("Renault");
+        assertThat(vehicule.getModele()).isEqualTo("Clio");
+        assertThat(vehicule.getCategorie()).isEqualTo(CategorieVehicule.CITADINE);
+        assertThat(vehicule.getTarifJournalier()).isEqualByComparingTo("50.00");
+        assertThat(vehicule.getStatut()).isEqualTo(StatutVehicule.DISPONIBLE);
+        verify(vehiculeRepository).save(vehicule);
     }
 }

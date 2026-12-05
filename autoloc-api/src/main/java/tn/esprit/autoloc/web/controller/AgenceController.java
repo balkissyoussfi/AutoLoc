@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -19,6 +20,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import tn.esprit.autoloc.repository.AgenceVehiculeCount;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
 import tn.esprit.autoloc.web.dto.AgenceRequest;
@@ -37,6 +39,27 @@ public class AgenceController {
     @GetMapping
     public List<AgenceDto> findAll() {
         return agenceMapper.toDtoList(agenceService.findAll());
+    }
+
+    @Operation(summary = "Rechercher une agence par nom exact")
+    @ApiResponse(responseCode = "200", description = "Agence trouvée")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @ApiResponse(responseCode = "409", description = "Plusieurs agences portent ce nom")
+    @GetMapping("recherche/nom/{nom}")
+    public AgenceDto findByNom(@PathVariable String nom) {
+        return agenceMapper.toDto(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Rechercher les agences dont l'adresse contient un fragment")
+    @GetMapping("recherche/adresse")
+    public List<AgenceDto> findByAdresse(@RequestParam String fragment) {
+        return agenceMapper.toDtoList(agenceService.findByAdresseContaining(fragment));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules")
+    @GetMapping("avec-vehicules")
+    public List<AgenceVehiculeCount> findAvecNombreVehicules() {
+        return agenceService.findAgencesAvecNombreVehicules();
     }
 
     @Operation(summary = "Consulter une agence")

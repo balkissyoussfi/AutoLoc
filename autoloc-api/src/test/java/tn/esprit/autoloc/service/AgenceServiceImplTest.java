@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -16,12 +17,15 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceVehiculeCount;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -178,5 +182,49 @@ class AgenceServiceImplTest {
         employe.setPrenom("Prenom");
         employe.setRole(RoleEmploye.AGENT);
         return employe;
+    }
+
+    @Test
+    void findByNom_devraitRetournerLAgenceTrouvee() {
+        Agence agence = agenceValide();
+        when(repository.findByNom("Agence Ariana")).thenReturn(Optional.of(agence));
+
+        assertThat(service.findByNom("Agence Ariana")).isSameAs(agence);
+    }
+
+    @Test
+    void findByNom_devraitLeverUneExceptionSiIntrouvable() {
+        when(repository.findByNom("Inconnue")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findByNom("Inconnue"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Inconnue");
+    }
+
+    @Test
+    void findByNom_devraitLeverUneExceptionSiPlusieursResultats() {
+        when(repository.findByNom("Doublon"))
+                .thenThrow(new IncorrectResultSizeDataAccessException(1));
+
+        assertThatThrownBy(() -> service.findByNom("Doublon"))
+                .isInstanceOf(MultipleChoicesException.class)
+                .hasMessageContaining("Doublon");
+    }
+
+    @Test
+    void findByAdresseContaining_devraitRetournerLesAgencesCorrespondantes() {
+        List<Agence> agences = List.of(agenceValide());
+        when(repository.findByAdresseContainingIgnoreCase("Hedi")).thenReturn(agences);
+
+        assertThat(service.findByAdresseContaining("Hedi")).isEqualTo(agences);
+    }
+
+    @Test
+    void findAgencesAvecNombreVehicules_devraitRetournerLesProjections() {
+        List<AgenceVehiculeCount> projections = List.of(new AgenceVehiculeCount(1L, "Agence Ariana", 3L));
+        when(repository.findAgencesAvecNombreVehicules()).thenReturn(projections);
+
+        assertThat(service.findAgencesAvecNombreVehicules())
+                .containsExactly(new AgenceVehiculeCount(1L, "Agence Ariana", 3L));
     }
 }

@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.web.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -25,6 +26,37 @@ public class VehiculeController {
     @GetMapping
     public List<VehiculeDto> findAll() {
         return vehiculeMapper.toDtoList(vehiculeService.findAll());
+    }
+
+    @GetMapping("marques")
+    public List<String> findMarques() {
+        return vehiculeService.findMarques();
+    }
+
+    @GetMapping("recherche/immatriculation/{immatriculation}")
+    public VehiculeDto findByImmatriculation(@PathVariable String immatriculation) {
+        return vehiculeMapper.toDto(vehiculeService.findByImmatriculation(immatriculation));
+    }
+
+    @GetMapping("recherche/tarif-minimum/{tarif}")
+    public List<VehiculeDto> findByTarifMinimum(@PathVariable BigDecimal tarif) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByTarifJournalierMinimum(tarif));
+    }
+
+    @GetMapping("recherche/effectif-agence/{effectif}")
+    public List<VehiculeDto> findByEffectifAgence(@PathVariable Integer effectif) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByEffectifAgenceMinimum(effectif));
+    }
+
+    @GetMapping("recherche/tarif-superieur-moyenne")
+    public List<VehiculeDto> findTarifSuperieurMoyenne() {
+        return vehiculeMapper.toDtoList(vehiculeService.findVehiculesTarifSuperieurMoyenne());
+    }
+
+    @PostMapping("defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDto ajouterVehiculeParDefaut() {
+        return vehiculeMapper.toDto(vehiculeService.ajouterVehiculeParDefaut());
     }
 
     @GetMapping("{id}")
